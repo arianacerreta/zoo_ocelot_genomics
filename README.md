@@ -72,6 +72,8 @@ Fork this repository to your github and clone the repo as a local copy. Download
 
 - subsets data to all ocelot individuals and performs filtering with PLINK
 
+#### Analyses
+
 [3_PCA_analysis.R](./scripts/3_PCA_analysis.R)
 
 - perform PCA on all ocelots and plot
