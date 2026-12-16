@@ -1,0 +1,27 @@
+PLINK v1.9.0-b.7.11 64-bit (19 Aug 2025)
+Options in effect:
+  --bfile ./data/processed/MAF_filtered/MAF05_filtered
+  --chr-set 17
+  --out ./results/pca/pca_all
+  --pca
+
+Hostname: HAGL159-31BNTT3
+Working directory: C:\Users\kualc095\OneDrive - Texas A&M University - Kingsville\Ocelots\LEPA_ZooManuscript_Bostwick\zoo_ocelot_genomics
+Start time: Wed Dec 16 14:53:09 2026
+
+Random number seed: 1797454389
+32376 MB RAM detected; reserving 16188 MB for main workspace.
+793760 variants loaded from .bim file.
+85 samples (0 males, 0 females, 85 ambiguous) loaded from .fam.
+Ambiguous sex IDs written to ./results/pca/pca_all.nosex .
+Using up to 19 threads (change this with --threads).
+Before main variant filters, 85 founders and 0 nonfounders present.
+Calculating allele frequencies... done.
+Total genotyping rate is 0.930558.
+793760 variants and 85 samples pass filters and QC.
+Note: No phenotypes present.
+Relationship matrix calculation complete.
+--pca: Results saved to ./results/pca/pca_all.eigenval and
+./results/pca/pca_all.eigenvec .
+
+End time: Wed Dec 16 14:53:16 2026

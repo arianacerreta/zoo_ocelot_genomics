@@ -71,3 +71,8 @@ Fork this repository to your github and clone the repo as a local copy. Download
 - use files starting with ```SNP_AllChrom_AllInd_dp7_gq9_bi_chrfix_uniqueID``` created from 2_PLINK_preanalysis.R
 
 - subsets data to all ocelot individuals and performs filtering with PLINK
+
+[3_PCA_analysis.R](./scripts/3_PCA_analysis.R)
+
+- perform PCA on all ocelots and plot
+
