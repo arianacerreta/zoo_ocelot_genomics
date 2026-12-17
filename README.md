@@ -44,6 +44,8 @@ Contains project library information. Make sure to have the [renv.lock](./renv.l
 
 [PLINK](https://www.cog-genomics.org/plink/2.0/) v2.0.0-a.7.4
 
+[vcftools](https://vcftools.github.io/man_latest.html) v0.1.17
+
 ### Details of Article
 
 Bostwick, T. A., A. L. Cerreta, R. W. DeYoung, M. M. Smith, L. C. Spetic da Selva, B. Davis, 
@@ -77,4 +79,13 @@ Fork this repository to your github and clone the repo as a local copy. Download
 [3_PCA_analysis.R](./scripts/3_PCA_analysis.R)
 
 - perform PCA on all ocelots and plot
+
+[4_KING-roubst_analysis.R](./scripts/4_KING-robust_analysis.R)
+
+- calls PLINK2 to calculate KING-robust kinship estimator for all individuals and plots
+
+[5.1_vcftools_pi.sh](./scripts/5.1_vcftools_pi.sh)
+
+- calculates π with vcftools
+
 
