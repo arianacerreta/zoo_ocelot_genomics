@@ -1,0 +1,25 @@
+PLINK v2.0.0-a.7.4 64-bit (18 Aug 2026)
+Options in effect:
+  --allow-extra-chr
+  --bfile ./data/processed/standard/standard
+  --chr-set 17
+  --make-king-table
+  --out ./results/kinship/all_KING
+
+Hostname: HAGL159-31BNTT3
+Working directory: C:\Users\kualc095\OneDrive - Texas A&M University - Kingsville\Ocelots\LEPA_ZooManuscript_Bostwick\zoo_ocelot_genomics
+Start time: Thu Dec 17 08:32:49 2026
+
+Random number seed: 1797517969
+32376 MiB RAM detected; reserving 16188 MiB for main workspace.
+Using up to 20 threads (change this with --threads).
+85 samples (0 females, 0 males, 85 ambiguous; 85 founders) loaded from
+./data/processed/standard/standard.fam.
+1738241 variants loaded from ./data/processed/standard/standard.bim.
+Note: No phenotype data present.
+--make-king-table pass 1/1: Scanning for rare variants... done.
+14472 variants handled by initial scan (1723769 remaining).
+--make-king-table: 1738241 variants processed.
+Results written to ./results/kinship/all_KING.kin0 .
+
+End time: Thu Dec 17 08:32:52 2026

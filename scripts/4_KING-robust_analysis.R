@@ -1,0 +1,150 @@
+#Kinship analysis
+##Original author: Tyler Bostwick
+##Edits: Ariana Cerreta
+
+#library
+library(dplyr)
+library(ggplot2)
+library(cowplot)
+
+#clean your environment
+rm(list=setdiff(ls(),c("pca1", "pca2", "PLINKpath"))) 
+
+#Define paths
+PLINKpath<-"./path/Plink_files/WindowsPLINK"##update with your path to PLINK and PLINK2
+
+dir.create("./results/kinship")
+##king-robust kinship estimator for all individuals 
+system(paste0(PLINKpath,"/plink2 --bfile ./data/processed/standard/standard --make-king-table --allow-extra-chr --chr-set 17 --out ./results/kinship/all_KING"))
+
+king.matrix <- read.table("./results/kinship/all_KING.kin0", header = FALSE) #make king table into object
+colnames(king.matrix) <- c("FID1", "IID1", "FID2", "IID2", "NSNP", "HETHET", "IBS0", "KINSHIP") #add column header
+
+origins<-read.delim("./data/inputs/all_ocelots.txt", header = FALSE, sep = "\t") #read in all_ocelots.txt
+origins<-origins[,-1]
+colnames(origins)<- c("ID", "Pop")
+origins <- origins %>%
+  mutate(ID = gsub("-.*", "", ID))
+
+#remove "-x" from the individual id's
+king.matrix <- king.matrix %>%
+  mutate(IID1 = gsub("-.*", "", IID1),
+         IID2 = gsub("-.*", "", IID2))
+
+#make csv from the .kin0 file
+write.csv(king.matrix, "./results/kinship/all_pairwise_kinship.csv")
+
+#formatting for plotting
+king.matrix <- left_join(king.matrix, origins, by = c("IID1"="ID")) %>%
+  dplyr::rename(Pop1 = Pop) #attach population
+
+king.matrix<-left_join(king.matrix, origins, by = c("IID2"="ID"))%>%
+  dplyr::rename(Pop2=Pop) #attach population
+
+king.matrix<-king.matrix%>%
+  mutate(Pop1 = case_when(
+    IID1 == "OM331" ~ "rdisp",
+    IID1 == "LO03M" ~ "rdisp",
+    IID1 == "E29M" ~ "rdisp",
+    IID1 == "E32M" ~ "rdisp",
+    TRUE ~ Pop1
+  ))%>%
+  mutate(Pop2 = case_when(
+    IID2 == "OM331" ~ "rdisp",
+    IID2 == "LO03M" ~ "rdisp",
+    IID2 == "E29M" ~ "rdisp",
+    IID1 == "E32M" ~ "rdisp",
+    TRUE ~ Pop2
+  )) #classify dispersers
+
+#fix names OM274 should be OF274; E33M should be E22M
+
+king.matrix<-king.matrix%>%
+  mutate(IID1 = case_when(
+    IID1 == "OM274" ~ "OF274",
+    IID1 == "E33M" ~ "E22M",
+    TRUE ~ IID1
+  ))%>%
+  mutate(IID2 = case_when(
+    IID2 == "OM274" ~ "OF274",
+    IID2 == "E33M" ~ "E22M",
+    TRUE ~ IID2
+  ))
+
+king.matrix1<-king.matrix%>%
+  arrange(Pop1) #arrange so that brazil, generic, ranch, rdisp, refuge (rdisp was used to hack alphabetizing)
+
+ordered_ID<-c(unique(king.matrix1$IID1)[1:23],"695",unique(king.matrix1$IID1)[24:84]) #concat ends up with E10F at end, need to be front
+
+ordered_IID1<-ordered_ID[2:length(ordered_ID)]
+
+ordered_IID2<- ordered_ID[1:length(ordered_ID)-1]
+
+#make a new matrix so to organize the kinship values and IID1 and IID2 according to ranch, disp, refuge for manuscript
+#this is becuase some IID1, IID2 pairs need to be swapped for proper plotting
+new_ordered_matrix_king<-as.data.frame(matrix(data = NA, nrow=length(king.matrix$IID1), ncol = 3)) #empty dataframe
+colnames(new_ordered_matrix_king)<-c("IID1", "IID2", "KINSHIP") #minimum needed column names
+
+IID1<-rep(ordered_IID1, times=1:length(ordered_IID1)) #correct repetitions of each ID for IID1
+
+#correct repetitions of each ID for IID2
+IID2<-vector()
+for (i in 1:length(ordered_IID2)) {
+  IDs<-ordered_IID2[1:i]
+  IID2<-append(IID2,IDs)
+}
+
+new_ordered_matrix_king$IID1<-IID1 #fill in IID1
+new_ordered_matrix_king$IID2<-IID2 #fill in IID2
+
+#search for the pairs in king.wild.matrix and paste in corresponding cell in new dataframe
+for (i in 1:length(new_ordered_matrix_king$IID1)){
+  IDs<-c(new_ordered_matrix_king[i,1], new_ordered_matrix_king[i,2])
+  Kin<-king.matrix%>%
+    filter((IID1 %in% IDs[1]) & (IID2 %in% IDs[2]) |
+             (IID2 %in% IDs[1]) & (IID1 %in% IDs[2]))
+  new_ordered_matrix_king[i,3]<-Kin$KINSHIP
+}
+
+new_ordered_matrix_king<- new_ordered_matrix_king %>%
+  mutate(IID1 = factor(IID1, levels = ordered_IID1))%>% #factor for proper axis order
+  mutate(IID2 = factor(IID2, levels = ordered_IID2)) #factor for proper axis order
+
+#heat map of kinship for wild individuals -- binned
+kinship_plot<-ggplot(data = new_ordered_matrix_king, aes(x=IID1, y=IID2, fill = KINSHIP)) +
+  geom_tile(color="white") +
+  scale_fill_stepsn(name = "Kinship", breaks = c(0, 0.0442, 0.0884, 0.177), #https://www.kingrelatedness.com/manual.shtml#WITHIN
+                    limit = c(0, 0.3),
+                    labels = c("Unrelated", "3rd Degree", "2nd Degree", "1st Degree"),
+                    aesthetics = "fill",
+                    space = "Lab",
+                    colors = c("grey100", "gold1", "orangered", "firebrick"),
+  )+
+  annotate("rect", xmin=c(0.5), xmax=c(22.5), ymin=c(0.5), ymax=c(23.5),
+           color = "black", fill = "transparent", size =0.5, linetype="solid" )+
+  annotate("text", x = 4, y = 22.5, label = "Brazilian" , size = 4)+
+  annotate("rect", xmin=c(22.5), xmax=c(40.5), ymin=c(23.5), ymax=c(41.5),
+           color = "black", fill = "transparent", size =0.5, linetype="solid" )+
+  annotate("text", x = 26, y = 40.5, label = "Generic" , size = 4)+
+  annotate("rect", xmin=c(40.5), xmax=c(63.5), ymin=c(41.5), ymax=c(64.5),
+           color = "black", fill = "transparent", size =0.5, linetype="solid" )+
+  annotate("text", x = 43.5, y = 63.5, label = "Ranch" , size = 4)+
+  annotate("rect", xmin=c(63.5), xmax=c(67.5), ymin=c(64.5), ymax=c(68.5),
+           color = "black", fill = "transparent", size =0.5, linetype="solid" )+
+  annotate("text", x = 59.5, y = 69, label = "Dispersers" , size = 4)+
+  annotate("rect", xmin=c(67.5), xmax=c(84.5), ymin=c(68.5), ymax=c(85.5),
+           color = "black", fill = "transparent", size =0.5, linetype="solid" )+
+  annotate("text", x = 70.5, y = 84.5, label = "Refuge" , size = 4)+
+  scale_y_discrete(position = "right")+
+  theme_minimal()+
+  theme(legend.position = c(0.01,0.95),
+        legend.justification = c("left", "top"),
+        legend.box.background = element_rect(color = "#e5e5e5", fill = "#f9f9f9", size = 0.5),
+        legend.key.size = unit(3, "mm"),
+        axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, size = 6, color = "black"),
+        axis.text.y = element_text(hjust = 0, size = 6, color = "black"),
+        axis.title.x = element_blank(),
+        axis.title.y = element_blank(),
+        legend.text = element_text(vjust = -0.5, hjust = 0, size = 7))
+
+ggsave("./figures/king_robust_heatmap_all.pdf", dpi = 1200)
